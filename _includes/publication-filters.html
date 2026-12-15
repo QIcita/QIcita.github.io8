@@ -1,0 +1,25 @@
+<div class="publication-filters" lang="en" role="group" aria-label="Filter papers by research area" hidden>
+  <button type="button" aria-pressed="true">Highlights</button>
+  {% for area in site.data.publication_areas %}
+  <button type="button" aria-pressed="false" data-papers="{{ area.papers | join: ' ' }}">{{ area.label }}</button>
+  {% endfor %}
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const filters = document.querySelector('.publication-filters');
+    const list = document.querySelector('.research-publications');
+    const others = list.querySelector('#other-publications');
+    const buttons = filters.querySelectorAll('button');
+    const papers = list.querySelectorAll('.publication-entry');
+
+    buttons.forEach(button => {
+      button.addEventListener('click', () => {
+        const ids = button.dataset.papers?.split(' ');
+        buttons.forEach(item => item.setAttribute('aria-pressed', item === button));
+        others.hidden = !ids;
+        papers.forEach(paper => { paper.hidden = ids ? !ids.includes(paper.id) : false; });
+      });
+    });
+    filters.hidden = false;
+  });
+</script>

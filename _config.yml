@@ -8,9 +8,9 @@
 # Site Settings
 title                    : "Feng-Qi Cui"
 description              : "PhD Candidate@USTC"
-repository               : "qicita/qicita.github.io"
+repository               : "QIcita/QIcita.github.io6"
 url                      : "https://qicita.github.io"
-baseurl                  : ""
+baseurl                  : "/QIcita.github.io6" # Use --baseurl "" to serve at localhost:4000/.
 google_scholar_stats_use_cdn : true
 
 # google analytics

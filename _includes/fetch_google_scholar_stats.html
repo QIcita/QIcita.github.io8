@@ -5,9 +5,10 @@
         if (!totals.length && !paperCitations.length) return;
 
         var scholarId = {{ site.author.googlescholar | split: 'user=' | last | split: '&' | first | jsonify }};
+        var cached = {{ site.data.google_scholar | jsonify }};
         var rawUrl = 'https://raw.githubusercontent.com/{{ site.repository }}/google-scholar-stats/gs_data.json';
         {% if site.google_scholar_stats_use_cdn %}
-        var urls = ['https://cdn.jsdelivr.net/gh/{{ site.repository }}@google-scholar-stats/gs_data.json', rawUrl];
+        var urls = [rawUrl, 'https://cdn.jsdelivr.net/gh/{{ site.repository }}@google-scholar-stats/gs_data.json'];
         {% else %}
         var urls = [rawUrl];
         {% endif %}
@@ -19,15 +20,16 @@
             return Number.isSafeInteger(count) && count >= 0 ? count : null;
         }
 
-        // Try the direct source if the CDN is unavailable or has invalid data.
+        // Compare snapshot dates, not counts: Scholar can revise a total downwards.
         for (var url of urls) {
             var controller = new AbortController();
             var timeout = setTimeout(function () { controller.abort(); }, 8000);
             try {
-                var response = await fetch(url, { signal: controller.signal });
+                var response = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
                 if (!response.ok) continue;
                 var data = await response.json();
-                if (data && data.scholar_id && data.scholar_id !== scholarId) continue;
+                if (!data || data.scholar_id !== scholarId || !Number.isFinite(Date.parse(data.updated))) continue;
+                if (cached && cached.scholar_id === scholarId && Date.parse(data.updated) < Date.parse(cached.updated)) continue;
                 var total = citationCount(data && data.citedby);
                 if (total === null) continue;
                 totals.forEach(function (element) { element.textContent = String(total); });

@@ -10,7 +10,7 @@ on:
       - google_scholar_crawler/**
       - _config.yml
   schedule:
-    - cron: '0 8 * * *'
+    - cron: '23 1,13 * * *'
 
 concurrency:
   group: google-scholar-stats
@@ -32,8 +32,6 @@ jobs:
       - name: Fetch Google Scholar data
         working-directory: google_scholar_crawler
         run: python main.py
-        env:
-          GOOGLE_SCHOLAR_ID: ${{ secrets.GOOGLE_SCHOLAR_ID }}
       - name: Publish citation data
         run: |
           git config user.name "github-actions[bot]"

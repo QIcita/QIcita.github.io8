@@ -1,0 +1,14 @@
+- label: Brain-Inspired Intelligence
+  papers: [pub-paper-06, pub-sain, pub-paper-10]
+
+- label: Emotional Intelligence
+  papers: [pub-distributional-robustness, pub-information-bottleneck, pub-paper-05, pub-paper-13, pub-persomoni, pub-paper-11, pub-paper-12]
+
+- label: Spatial Intelligence
+  papers: [pub-paper-15, pub-paper-18, pub-unicsi, pub-paper-16, pub-paper-07]
+
+- label: Trustworthy AI
+  papers: [pub-paper-14, pub-paper-17, pub-adaptive-encryption, pub-checkerboard, pub-margin-guided-backdoor]
+
+- label: AI4S
+  papers: [pub-paper-02, pub-paper-01]
