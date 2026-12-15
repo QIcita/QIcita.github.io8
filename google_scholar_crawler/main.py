@@ -1,9 +1,10 @@
+import argparse
 import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup
 
@@ -26,20 +27,41 @@ def citation_count(html):
     return int(value.replace(",", ""))
 
 
-def main():
-    scholar_id = profile_id()
-    url = "https://scholar.google.com/citations?" + urlencode({"user": scholar_id, "hl": "en"})
-    with urlopen(url, timeout=30) as response:
+def fetch_profile(scholar_id):
+    url = "https://scholar.google.com.hk/citations?" + urlencode({"user": scholar_id, "hl": "zh-CN"})
+    request = Request(url, headers={"User-Agent": "QIcita-Homepage/1.0 (+https://qicita.github.io/QIcita.github.io6/)"})
+    with urlopen(request, timeout=30) as response:
         if parse_qs(urlparse(response.url).query).get("user") != [scholar_id]:
             raise ValueError("Scholar redirected away from the configured profile")
         count = citation_count(response.read())
 
-    data = {
+    return {
         "scholar_id": scholar_id,
         "citedby": count,
         "updated": datetime.now(timezone.utc).isoformat(),
         "source": url,
     }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--previous", type=Path, help="Last published statistics, if any")
+    args = parser.parse_args()
+    scholar_id = profile_id()
+    try:
+        data = fetch_profile(scholar_id)
+    except (OSError, ValueError) as error:
+        # Bootstrap only: never replace a previous successful fetch with the bundled snapshot.
+        if args.previous is None or args.previous.exists():
+            print(f"::error::Scholar refresh failed: {error}. Previous data retained.")
+            raise
+        snapshot = Path(__file__).resolve().parent.parent / "_data" / "google_scholar.json"
+        data = json.loads(snapshot.read_text())
+        if data["scholar_id"] != scholar_id:
+            raise
+        print(f"::warning::Scholar refresh failed: {error}. Initializing from {data['updated']} snapshot.")
+
+    count = data["citedby"]
     shield = {"schemaVersion": 1, "label": "citations", "message": str(count)}
     output = Path("results")
     output.mkdir(exist_ok=True)

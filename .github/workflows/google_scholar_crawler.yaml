@@ -2,12 +2,12 @@ name: Get Citation Data
 
 on:
   workflow_dispatch:
-  page_build:
   push:
     branches: [main]
     paths:
       - .github/workflows/google_scholar_crawler.yaml
       - google_scholar_crawler/**
+      - _data/google_scholar.json
       - _config.yml
   schedule:
     - cron: '23 1,13 * * *'
@@ -23,16 +23,13 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Install dependencies
         run: python -m pip install -r google_scholar_crawler/requirements.txt
-      - name: Fetch Google Scholar data
-        working-directory: google_scholar_crawler
-        run: python main.py
-      - name: Publish citation data
+      - name: Check out previous citation data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -45,6 +42,11 @@ jobs:
             git worktree add --detach ../scholar-stats HEAD
             git -C ../scholar-stats switch --orphan google-scholar-stats
           fi
+      - name: Fetch Google Scholar data
+        working-directory: google_scholar_crawler
+        run: python main.py --previous ../../scholar-stats/gs_data.json
+      - name: Publish citation data
+        run: |
           cp google_scholar_crawler/results/*.json ../scholar-stats/
           git -C ../scholar-stats add gs_data.json gs_data_shieldsio.json
           if ! git -C ../scholar-stats diff --cached --quiet; then
